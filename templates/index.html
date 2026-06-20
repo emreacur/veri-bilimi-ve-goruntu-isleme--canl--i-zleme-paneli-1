@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main><p class="eyebrow">{{ category }}</p><h1>{{ title }}</h1><p>{{ description }}</p><section><h2>Yerel kayıt ekle</h2><form id="form"><input id="name" maxlength="120" placeholder="Kayıt adı" required><input id="value" type="number" step="any" placeholder="Değer" required><button>Ekle</button></form><p id="summary"></p></section><section><h2>Kayıtlar</h2><ul id="records"></ul></section></main><script>
+async function load(){const [records,summary]=await Promise.all([fetch('/api/records').then(r=>r.json()),fetch('/api/summary').then(r=>r.json())]);document.querySelector('#records').innerHTML=records.map(r=>`<li>${r.name}<strong>${r.value}</strong></li>`).join('')||'<li>Henüz kayıt yok.</li>';document.querySelector('#summary').textContent=`Toplam ${summary.count} kayıt · Değer toplamı: ${summary.total}`}
+document.querySelector('#form').addEventListener('submit',async e=>{e.preventDefault();const r=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value,value:value.value})});if(r.ok){e.target.reset();load()}});load();
+</script></body></html>
